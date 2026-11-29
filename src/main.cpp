@@ -24,6 +24,25 @@ int main()
         terminal_ctrl::clear_screen();
         terminal_ctrl::set_cursor_position(1, 1);
 
+        if (screen == 1)
+        {
+            for (int i = 0; i < 16; ++i)
+            {
+                for (int j = 0; j < 16; ++j)
+                {
+                    if (i == 0 | i == 15 | j == 0 | j == 15)
+                    {
+                        std::cout << "■ ";
+                    }
+                    else
+                    {
+                        std::cout << "  ";
+                    }
+                }
+                std::cout << std::endl;
+            }
+        }
+
         if (screen == 0)
         {
 
