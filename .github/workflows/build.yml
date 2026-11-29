@@ -1,0 +1,50 @@
+name: Cross-Platform Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+            artifact: snake-linux
+          - name: macOS
+            os: macos-latest
+            artifact: snake-macos
+          - name: Windows
+            os: windows-latest
+            artifact: snake-windows
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Collect binary
+        shell: bash
+        run: |
+          mkdir -p dist
+          if [ -f build/Release/snake.exe ]; then
+            cp build/Release/snake.exe dist/snake.exe
+          elif [ -f build/snake.exe ]; then
+            cp build/snake.exe dist/snake.exe
+          else
+            cp build/snake dist/snake
+          fi
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/
