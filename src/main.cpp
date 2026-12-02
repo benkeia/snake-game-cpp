@@ -3,6 +3,7 @@
 #include <thread>
 
 #include <terminal_ctrl.hpp>
+#include "Board.hpp"
 
 int main()
 {
@@ -14,32 +15,34 @@ int main()
     // Cache le curseur pour éviter les clignotements pendant le redessin.
     terminal_ctrl::set_cursor_visibility(false);
 
+    terminal_ctrl::clear_screen();
     int screen{0};
-    int tile_size{0};
+    Board board{};
     bool running{true};
 
     while (running)
     {
         // Efface l'écran et replace le curseur en haut à gauche
-        terminal_ctrl::clear_screen();
         terminal_ctrl::set_cursor_position(1, 1);
 
         if (screen == 1)
         {
-            for (int i = 0; i < 16; ++i)
+            for (int y = 0; y < board.height; ++y)
             {
-                for (int j = 0; j < 16; ++j)
+                for (int x = 0; x < board.width; ++x)
                 {
-                    if (i == 0 | i == 15 | j == 0 | j == 15)
+                    if (is_wall(board, {x, y}))
                     {
-                        std::cout << "■ ";
+                        terminal_ctrl::set_background_color(terminal_ctrl::ColorCode::WHITE);
+                        std::cout << "  ";
+                        terminal_ctrl::restore_default_attributes();
                     }
                     else
                     {
                         std::cout << "  ";
                     }
                 }
-                std::cout << std::endl;
+                std::cout << '\n';
             }
         }
 
@@ -64,17 +67,21 @@ int main()
             {
                 if (*key == terminal_ctrl::KeyCode::KEY_1)
                 {
-                    tile_size = 1;
+                    board = create_board(15, 15);
                     terminal_ctrl::clear_screen();
                     screen = 1;
                 }
                 else if (*key == terminal_ctrl::KeyCode::KEY_2)
                 {
-                    tile_size = 2;
+                    board = create_board(20, 20);
+                    terminal_ctrl::clear_screen();
+                    screen = 1;
                 }
                 else if (*key == terminal_ctrl::KeyCode::KEY_3)
                 {
-                    tile_size = 3;
+                    board = create_board(30, 20);
+                    terminal_ctrl::clear_screen();
+                    screen = 1;
                 }
                 else if (*key == terminal_ctrl::KeyCode::KEY_ESCAPE)
                 {
