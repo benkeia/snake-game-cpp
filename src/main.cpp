@@ -4,6 +4,7 @@
 
 #include <terminal_ctrl.hpp>
 #include "Board.hpp"
+#include "Food.hpp"
 #include "Snake.hpp"
 
 int main()
@@ -20,6 +21,7 @@ int main()
     int screen{0};
     Snake snake{};
     Board board{};
+    Position food{};
     bool running{true};
 
     while (running)
@@ -92,7 +94,8 @@ int main()
                 }
             }
 
-            move_snake(snake, false);
+            bool eaten{next_head_position(snake) == food};
+            move_snake(snake, eaten);
 
             if (is_wall(board, snake.body[0]) || hit_itself(snake))
             {
@@ -101,6 +104,12 @@ int main()
             }
             else
             {
+                if (eaten)
+                {
+                    snake.score += 1;
+                    food = spawn_food(board, snake);
+                }
+
                 for (int y = 0; y < board.height; ++y)
                 {
                     for (int x = 0; x < board.width; ++x)
@@ -125,6 +134,12 @@ int main()
                             std::cout << "  ";
                             terminal_ctrl::restore_default_attributes();
                         }
+                        else if (pos == food)
+                        {
+                            terminal_ctrl::set_background_color(terminal_ctrl::ColorCode::RED);
+                            std::cout << "  ";
+                            terminal_ctrl::restore_default_attributes();
+                        }
                         else
                         {
                             std::cout << "  ";
@@ -132,6 +147,7 @@ int main()
                     }
                     std::cout << '\n';
                 }
+                std::cout << "\nScore : " << snake.score << '\n';
             }
         }
 
@@ -158,6 +174,7 @@ int main()
                 {
                     board = create_board(15, 15);
                     snake = create_snake({board.width / 2, board.height / 2}, 3);
+                    food = spawn_food(board, snake);
                     terminal_ctrl::clear_screen();
                     screen = 1;
                 }
@@ -165,6 +182,7 @@ int main()
                 {
                     board = create_board(20, 20);
                     snake = create_snake({board.width / 2, board.height / 2}, 3);
+                    food = spawn_food(board, snake);
                     terminal_ctrl::clear_screen();
                     screen = 1;
                 }
@@ -172,6 +190,7 @@ int main()
                 {
                     board = create_board(30, 20);
                     snake = create_snake({board.width / 2, board.height / 2}, 3);
+                    food = spawn_food(board, snake);
                     terminal_ctrl::clear_screen();
                     screen = 1;
                 }
