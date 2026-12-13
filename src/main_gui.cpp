@@ -10,6 +10,7 @@ int main(void)
     int cell{30};
     Snake snake{create_snake({7, 7}, 3)};
     Board board{create_board(15, 15)};
+    Position food{spawn_food(board, snake)};
     constexpr Color PURPLE_LIGHT{224, 208, 245, 255};
     constexpr Color PURPLE_MID{138, 92, 196, 255};
     constexpr Color PURPLE_DARK{48, 25, 82, 255};
@@ -50,7 +51,13 @@ int main(void)
         {
             timer = 0.0f;
             turned = false;
-            move_snake(snake, false);
+            bool eaten{next_head_position(snake) == food};
+            move_snake(snake, eaten);
+            if (eaten)
+            {
+                snake.score += 1;
+                food = spawn_food(board, snake);
+            }
         }
 
         ClearBackground(PURPLE_LIGHT);
@@ -65,6 +72,7 @@ int main(void)
                 }
             }
         }
+        DrawRectangle(food.x * cell + 2, food.y * cell + 2, cell - 4, cell - 4, PURPLE_MID);
         for (Position const &pos : snake.body)
         {
             DrawRectangle(pos.x * cell + 2, pos.y * cell + 2, cell - 4, cell - 4, PURPLE_DARK);
