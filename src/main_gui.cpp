@@ -14,9 +14,45 @@ int main(void)
     constexpr Color PURPLE_MID{138, 92, 196, 255};
     constexpr Color PURPLE_DARK{48, 25, 82, 255};
 
+    float timer{0.0f};
+    bool turned{false};
+
     while (!WindowShouldClose())
     {
         BeginDrawing();
+
+        if (!turned)
+        {
+            if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_W))
+            {
+                change_direction(snake, Direction::Up);
+                turned = true;
+            }
+            else if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))
+            {
+                change_direction(snake, Direction::Down);
+                turned = true;
+            }
+            else if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_Q) || IsKeyPressed(KEY_A))
+            {
+                change_direction(snake, Direction::Left);
+                turned = true;
+            }
+            else if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))
+            {
+                change_direction(snake, Direction::Right);
+                turned = true;
+            }
+        }
+
+        timer += GetFrameTime();
+        if (timer >= 0.12f)
+        {
+            timer = 0.0f;
+            turned = false;
+            move_snake(snake, false);
+        }
+
         ClearBackground(PURPLE_LIGHT);
 
         for (int y = 0; y < board.height; ++y)
@@ -31,7 +67,7 @@ int main(void)
         }
         for (Position const &pos : snake.body)
         {
-            DrawRectangle(pos.x * cell, pos.y * cell, cell, cell, PURPLE_MID);
+            DrawRectangle(pos.x * cell + 2, pos.y * cell + 2, cell - 4, cell - 4, PURPLE_DARK);
         }
         EndDrawing();
     }
