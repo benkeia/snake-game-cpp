@@ -222,18 +222,26 @@ int main()
             }
             else
             {
-                int row_y{85};
+                DrawText("RANG", 725, 110, 18, PURPLE_MID);
+                DrawText("SCORE", 810, 110, 18, PURPLE_MID);
+                DrawText("NOM", 895, 110, 18, PURPLE_MID);
+
+                int rank{1};
+                int row_y{140};
                 for (ScoreEntry const &entry : scores)
                 {
-                    DrawText(TextFormat("%s : %d", entry.name.c_str(), entry.score), 725, row_y, 20, PURPLE_DARK);
-                    row_y += 28;
+                    DrawText(TextFormat("%d.", rank), 725, row_y, 18, PURPLE_DARK);
+                    DrawText(TextFormat("%d", entry.score), 810, row_y, 18, PURPLE_DARK);
+                    DrawText(entry.name.c_str(), 895, row_y, 18, PURPLE_DARK);
+                    rank += 1;
+                    row_y += 26;
                 }
 
                 if (screen == 2)
                 {
-                    DrawText("GAME OVER", 725, 400, 32, PURPLE_DARK);
-                    DrawText("R : Recommencer", 725, 450, 20, PURPLE_MID);
-                    DrawText("M : Menu", 725, 480, 20, PURPLE_MID);
+                    DrawText("GAME OVER", 725, 415, 32, PURPLE_DARK);
+                    DrawText("R : Recommencer", 725, 465, 20, PURPLE_MID);
+                    DrawText("M : Menu", 725, 495, 20, PURPLE_MID);
                 }
             }
         }
