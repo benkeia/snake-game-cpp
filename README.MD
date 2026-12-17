@@ -16,3 +16,4 @@ Projet de fin de premier semestre en prog C++. Réalisation du jeu Snake dans le
 - [Librairie random du Workshop](https://github.com/Cours-Prog-Imac/S1-Prog-Workshop/tree/main/lib) - génération de nombres aléatoires pour la nourriture
 - [TAAG (Text to ASCII Art Generator)](https://patorjk.com/software/taag/) - génération de texte en ASCII art
 - [Cours de programmation C++](https://dsmte.github.io/Learn--cpp_programming/) - cours avec les notions importantes + consignes du projet
+- [W3Schools C++ fstream](https://www.w3schools.com/cpp/cpp_ref_fstream.asp) - lecture et écriture de fichiers pour sauvegarder le leaderboard
