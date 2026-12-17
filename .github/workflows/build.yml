@@ -1,7 +1,15 @@
-name: Cross-Platform Build
+name: Cross-Platform Build & Release
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de release (ex: v1.0.0, laisser vide pour tester sans release)"
+        required: false
+        default: "v1.0.0"
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -25,26 +33,61 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install Linux dependencies (raylib)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+
       - name: Configure CMake
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --config Release
+        run: cmake --build build --config Release -j
 
-      - name: Collect binary
+      - name: Collect binaries
         shell: bash
         run: |
           mkdir -p dist
           if [ -f build/Release/snake.exe ]; then
             cp build/Release/snake.exe dist/snake.exe
+            cp build/Release/snake_gui.exe dist/snake_gui.exe
           elif [ -f build/snake.exe ]; then
             cp build/snake.exe dist/snake.exe
+            cp build/snake_gui.exe dist/snake_gui.exe
           else
             cp build/snake dist/snake
+            cp build/snake_gui dist/snake_gui
+          fi
+
+      - name: Package zip
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            powershell -Command "Compress-Archive -Path dist/* -DestinationPath ${{ matrix.artifact }}.zip"
+          else
+            zip -j ${{ matrix.artifact }}.zip dist/*
           fi
 
       - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: dist/
+          path: ${{ matrix.artifact }}.zip
+
+  release:
+    needs: build
+    if: ${{ inputs.tag != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: "Snake ${{ inputs.tag }}"
+          files: artifacts/*/*.zip
