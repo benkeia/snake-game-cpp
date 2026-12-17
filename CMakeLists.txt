@@ -29,6 +29,6 @@ target_compile_features(snake PRIVATE cxx_std_20)
 # terminal_ctrl
 target_link_libraries(snake PRIVATE terminal_ctrl)
 
-add_executable(snake_gui src/main_gui.cpp src/Board.cpp src/Snake.cpp src/Food.cpp src/random.cpp)
+add_executable(snake_gui src/main_gui.cpp src/Board.cpp src/Snake.cpp src/Food.cpp src/random.cpp src/Leaderboard.cpp)
 target_compile_features(snake_gui PRIVATE cxx_std_20)
 target_link_libraries(snake_gui PRIVATE raylib)
