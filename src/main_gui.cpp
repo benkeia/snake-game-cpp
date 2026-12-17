@@ -220,11 +220,21 @@ int main()
                 DrawText("Fleches : choisir", 725, 185, 18, PURPLE_MID);
                 DrawText("Entree : Valider", 725, 210, 18, PURPLE_DARK);
             }
-            else if (screen == 2)
+            else
             {
-                DrawText("GAME OVER", 725, 120, 32, PURPLE_DARK);
-                DrawText("R : Recommencer", 725, 175, 20, PURPLE_MID);
-                DrawText("M : Menu", 725, 210, 20, PURPLE_MID);
+                int row_y{85};
+                for (ScoreEntry const &entry : scores)
+                {
+                    DrawText(TextFormat("%s : %d", entry.name.c_str(), entry.score), 725, row_y, 20, PURPLE_DARK);
+                    row_y += 28;
+                }
+
+                if (screen == 2)
+                {
+                    DrawText("GAME OVER", 725, 400, 32, PURPLE_DARK);
+                    DrawText("R : Recommencer", 725, 450, 20, PURPLE_MID);
+                    DrawText("M : Menu", 725, 480, 20, PURPLE_MID);
+                }
             }
         }
 
